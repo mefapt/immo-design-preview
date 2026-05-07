@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Immo — prototype design</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }</style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen">
+
+  <main class="max-w-4xl mx-auto px-4 py-12">
+    <div class="flex items-center gap-3 mb-2">
+      <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <span class="text-lg font-semibold">Immo</span>
+      <span class="ml-auto text-xs text-zinc-500 px-2 py-0.5 rounded-full bg-zinc-200">prototype design</span>
+    </div>
+
+    <h1 class="text-3xl sm:text-4xl font-bold mt-4 leading-tight tracking-tight">Aide à la décision pour acheter à plusieurs.</h1>
+    <p class="mt-3 text-zinc-600 leading-relaxed max-w-2xl">
+      Maquettes navigables — pas encore de back-end, pas encore de données réelles.
+      Le but ici : valider l'expérience avant d'écrire la première ligne de code produit.
+      Clique sur un écran pour le tester.
+    </p>
+
+    <section class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+      <a href="vue-liste.html" class="group bg-white rounded-2xl border border-zinc-200 p-5 hover:border-emerald-400 hover:shadow-lg transition">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="0.5" fill="currentColor"/><circle cx="3.5" cy="12" r="0.5" fill="currentColor"/><circle cx="3.5" cy="18" r="0.5" fill="currentColor"/></svg>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">Entrée</span>
+        </div>
+        <h3 class="font-semibold">Vue liste</h3>
+        <p class="text-sm text-zinc-500 mt-1">Grille de cartes de tous les biens, filtres par statut, recherche, tri.</p>
+      </a>
+
+      <a href="fiche-bien.html" class="group bg-white rounded-2xl border border-zinc-200 p-5 hover:border-emerald-400 hover:shadow-lg transition">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h6"/></svg>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">Cœur</span>
+        </div>
+        <h3 class="font-semibold">Fiche bien</h3>
+        <p class="text-sm text-zinc-500 mt-1">Photos, score détaillé, statut, historique des décisions, commentaires, doublon, multi-source.</p>
+      </a>
+
+      <a href="vue-tableau.html" class="group bg-white rounded-2xl border border-zinc-200 p-5 hover:border-emerald-400 hover:shadow-lg transition">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </div>
+        </div>
+        <h3 class="font-semibold">Vue tableau comparatif</h3>
+        <p class="text-sm text-zinc-500 mt-1">Comparer N biens côte à côte sur tous les critères. ★ = meilleure valeur par ligne.</p>
+      </a>
+
+      <a href="vue-carte.html" class="group bg-white rounded-2xl border border-zinc-200 p-5 hover:border-emerald-400 hover:shadow-lg transition">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          </div>
+        </div>
+        <h3 class="font-semibold">Vue carte</h3>
+        <p class="text-sm text-zinc-500 mt-1">Marqueurs colorés par statut, sync bidirectionnelle avec le panel latéral.</p>
+      </a>
+
+      <a href="config-scoring.html" class="group bg-white rounded-2xl border border-zinc-200 p-5 hover:border-emerald-400 hover:shadow-lg transition">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">Différenciateur</span>
+        </div>
+        <h3 class="font-semibold">Configuration du scoring</h3>
+        <p class="text-sm text-zinc-500 mt-1">Curseurs des poids, critères bloquants, preview live du score.</p>
+      </a>
+
+      <a href="onboarding-invite.html" class="group bg-white rounded-2xl border border-zinc-200 p-5 hover:border-emerald-400 hover:shadow-lg transition">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-medium">Engagement</span>
+        </div>
+        <h3 class="font-semibold">Onboarding co-équipier</h3>
+        <p class="text-sm text-zinc-500 mt-1">L'écran qu'un invité voit en cliquant sur le lien magique. Pas de compte requis.</p>
+      </a>
+
+      <a href="modal-ajouter-bien.html" class="group bg-white rounded-2xl border border-zinc-200 p-5 hover:border-emerald-400 hover:shadow-lg transition">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">Entrée données</span>
+        </div>
+        <h3 class="font-semibold">Modal "Ajouter un bien"</h3>
+        <p class="text-sm text-zinc-500 mt-1">Coller un lien (parsing auto) ou saisir manuellement. Pré-remplissage et correction de chaque champ.</p>
+      </a>
+
+      <a href="login.html" class="group bg-white rounded-2xl border border-zinc-200 p-5 hover:border-emerald-400 hover:shadow-lg transition">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          </div>
+        </div>
+        <h3 class="font-semibold">Connexion / inscription</h3>
+        <p class="text-sm text-zinc-500 mt-1">Magic link email ou Google. Pas de mot de passe à retenir.</p>
+      </a>
+
+      <a href="parametres-projet.html" class="group bg-white rounded-2xl border border-zinc-200 p-5 hover:border-emerald-400 hover:shadow-lg transition">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          </div>
+        </div>
+        <h3 class="font-semibold">Paramètres du projet</h3>
+        <p class="text-sm text-zinc-500 mt-1">Gérer les invités, lien magique, notifications, suppression du projet.</p>
+      </a>
+
+      <a href="vue-liste-vide.html" class="group bg-white rounded-2xl border border-zinc-200 p-5 hover:border-emerald-400 hover:shadow-lg transition">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+        </div>
+        <h3 class="font-semibold">État vide (premier ajout)</h3>
+        <p class="text-sm text-zinc-500 mt-1">Ce que voit un utilisateur qui vient de créer son projet, avec onboarding visuel en 3 étapes.</p>
+      </a>
+    </section>
+
+    <section class="mt-10 bg-white border border-zinc-200 rounded-2xl p-5">
+      <h3 class="font-semibold mb-2">Ce qui n'est pas (encore) ici</h3>
+      <ul class="text-sm text-zinc-600 space-y-1.5 list-disc pl-5">
+        <li>Connexion réelle entre les écrans (les données sont fixes pour la maquette).</li>
+        <li>Page 404 et autres états d'erreur dédiés.</li>
+        <li>Versions mobiles dédiées (les écrans sont responsives mais à tester sur vrai mobile).</li>
+      </ul>
+    </section>
+
+    <p class="mt-8 text-center text-xs text-zinc-400">
+      Prototype navigable. Toute donnée affichée est fictive.
+    </p>
+  </main>
+</body>
+</html>

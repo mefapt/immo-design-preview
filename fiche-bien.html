@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fiche bien — T4 Chartrons, Bordeaux</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .score-ring { background: conic-gradient(#10b981 0% 78%, #e5e7eb 78% 100%); }
+    .photo-scroll { scrollbar-width: none; }
+    .photo-scroll::-webkit-scrollbar { display: none; }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    .chev { transition: transform 0.2s; }
+    details[open] .chev { transform: rotate(180deg); }
+    @media (min-width: 1024px) {
+      aside { position: sticky; top: 80px; max-height: calc(100vh - 100px); overflow-y: auto; }
+    }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen">
+
+  <!-- Top bar -->
+  <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-zinc-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+      <a href="vue-liste.html" class="p-2 -ml-2 rounded-lg hover:bg-zinc-100" aria-label="Retour à la liste">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="flex-1 min-w-0">
+        <div class="text-[11px] text-zinc-500 uppercase tracking-wide">Recherche · Bordeaux Métropole</div>
+        <h1 class="font-semibold text-sm truncate">T4 — Quartier des Chartrons</h1>
+      </div>
+      <div class="flex items-center -space-x-2">
+        <div class="w-7 h-7 rounded-full bg-rose-200 flex items-center justify-center text-[11px] font-semibold text-rose-800 ring-2 ring-white" title="Marie (toi)">M</div>
+        <div class="w-7 h-7 rounded-full bg-blue-200 flex items-center justify-center text-[11px] font-semibold text-blue-800 ring-2 ring-white" title="Thomas">T</div>
+      </div>
+      <button class="p-2 rounded-lg hover:bg-zinc-100" aria-label="Plus d'options">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-4 pb-24">
+
+    <!-- Multi-source banner (D-014 cousin : multi-source quand un même bien existe sur plusieurs plateformes) -->
+    <div class="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-start gap-3">
+      <div class="text-emerald-700 mt-0.5">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <div class="flex-1 text-sm">
+        <div class="font-medium text-emerald-900">Bien présent sur 2 plateformes</div>
+        <div class="text-emerald-800/80">Tu vois ici l'offre la moins chère : <span class="font-medium">SeLoger 419 000 €</span>. Sur Leboncoin elle est à 425 000 €.</div>
+      </div>
+      <button class="text-xs font-medium text-emerald-700 hover:underline whitespace-nowrap self-center">Voir les 2 →</button>
+    </div>
+
+    <!-- Photo gallery -->
+    <div class="relative rounded-2xl overflow-hidden mb-5 bg-zinc-100 border border-zinc-200 group">
+      <div id="gallery" class="photo-scroll flex overflow-x-auto snap-x snap-mandatory scroll-smooth">
+        <img src="https://picsum.photos/seed/immo1/1200/800" class="w-full snap-start aspect-[3/2] object-cover flex-shrink-0" alt="Photo 1" />
+        <img src="https://picsum.photos/seed/immo2/1200/800" class="w-full snap-start aspect-[3/2] object-cover flex-shrink-0" alt="Photo 2" />
+        <img src="https://picsum.photos/seed/immo3/1200/800" class="w-full snap-start aspect-[3/2] object-cover flex-shrink-0" alt="Photo 3" />
+        <img src="https://picsum.photos/seed/immo4/1200/800" class="w-full snap-start aspect-[3/2] object-cover flex-shrink-0" alt="Photo 4" />
+        <img src="https://picsum.photos/seed/immo5/1200/800" class="w-full snap-start aspect-[3/2] object-cover flex-shrink-0" alt="Photo 5" />
+      </div>
+
+      <!-- Compteur photo -->
+      <div class="absolute top-3 right-3 bg-black/55 backdrop-blur text-white text-xs font-medium px-2.5 py-1 rounded-full">
+        <span id="photo-counter">1 / 5</span>
+      </div>
+
+      <!-- Flèche précédente -->
+      <button id="gallery-prev" aria-label="Photo précédente"
+        class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur text-white flex items-center justify-center transition opacity-0 group-hover:opacity-100 disabled:opacity-30 disabled:cursor-not-allowed">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+
+      <!-- Flèche suivante -->
+      <button id="gallery-next" aria-label="Photo suivante"
+        class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur text-white flex items-center justify-center transition opacity-0 group-hover:opacity-100 disabled:opacity-30 disabled:cursor-not-allowed">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <!-- Points indicateurs -->
+      <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex gap-1.5 bg-black/35 backdrop-blur px-2 py-1.5 rounded-full">
+        <button class="gallery-dot w-1.5 h-1.5 rounded-full bg-white transition-all" data-index="0" aria-label="Photo 1"></button>
+        <button class="gallery-dot w-1.5 h-1.5 rounded-full bg-white/50 transition-all" data-index="1" aria-label="Photo 2"></button>
+        <button class="gallery-dot w-1.5 h-1.5 rounded-full bg-white/50 transition-all" data-index="2" aria-label="Photo 3"></button>
+        <button class="gallery-dot w-1.5 h-1.5 rounded-full bg-white/50 transition-all" data-index="3" aria-label="Photo 4"></button>
+        <button class="gallery-dot w-1.5 h-1.5 rounded-full bg-white/50 transition-all" data-index="4" aria-label="Photo 5"></button>
+      </div>
+
+      <!-- Pied galerie -->
+      <div class="flex justify-between items-center px-3 py-2 text-xs text-zinc-500 bg-white border-t border-zinc-200">
+        <span>5 photos</span>
+        <a href="#" class="flex items-center gap-1 hover:text-zinc-700">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>
+          Source : SeLoger
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Layout 2 colonnes desktop -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Colonne gauche : identité du bien -->
+      <div class="lg:col-span-2 space-y-5">
+
+        <!-- Titre + prix + score + caractéristiques -->
+        <section class="bg-white rounded-2xl border border-zinc-200 p-5">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex-1 min-w-0">
+              <h2 class="text-xl sm:text-2xl font-semibold leading-tight">Appartement T4 avec balcon — Chartrons</h2>
+              <div class="text-sm text-zinc-500 mt-1.5 flex items-center gap-1.5">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                33000 Bordeaux · Quartier des Chartrons
+              </div>
+            </div>
+            <div class="flex flex-col items-center flex-shrink-0">
+              <div class="score-ring w-16 h-16 rounded-full p-1 flex items-center justify-center">
+                <div class="bg-white w-full h-full rounded-full flex items-center justify-center">
+                  <span class="text-lg font-bold text-emerald-700">78</span>
+                </div>
+              </div>
+              <div class="text-[10px] text-zinc-500 mt-1 uppercase tracking-wide font-medium">Score</div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-baseline gap-3 flex-wrap">
+            <span class="text-3xl sm:text-4xl font-bold text-zinc-900">419 000 €</span>
+            <span class="text-zinc-300">·</span>
+            <span class="text-sm font-medium text-zinc-600">4 554 €/m²</span>
+            <span class="ml-auto text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-medium">↓ Baisse de 6 000 € il y a 4j</span>
+          </div>
+
+          <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-zinc-50 rounded-lg py-3 text-center">
+              <div class="text-lg font-semibold">92 m²</div>
+              <div class="text-xs text-zinc-500">Surface</div>
+            </div>
+            <div class="bg-zinc-50 rounded-lg py-3 text-center">
+              <div class="text-lg font-semibold">4</div>
+              <div class="text-xs text-zinc-500">Pièces</div>
+            </div>
+            <div class="bg-zinc-50 rounded-lg py-3 text-center">
+              <div class="text-lg font-semibold">3</div>
+              <div class="text-xs text-zinc-500">Chambres</div>
+            </div>
+            <div class="bg-zinc-50 rounded-lg py-3 text-center">
+              <div class="text-lg font-semibold">3<span class="text-sm font-normal">e</span></div>
+              <div class="text-xs text-zinc-500">+ ascenseur</div>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-wrap gap-2">
+            <span class="text-xs px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700">Balcon 8 m²</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700">Cave</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Pas de parking</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700">DPE C</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700">Charges 180 €/mois</span>
+          </div>
+        </section>
+
+        <!-- Détail du score (D-013) -->
+        <details class="bg-white rounded-2xl border border-zinc-200 overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 hover:bg-zinc-50">
+            <div class="flex items-center gap-3">
+              <div class="text-emerald-700 bg-emerald-50 rounded-lg p-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 12l4-4 4 4 5-5"/></svg>
+              </div>
+              <div>
+                <div class="font-medium">Détail du score : 78/100</div>
+                <div class="text-xs text-zinc-500">Comprends pourquoi, et ajuste les poids pour ton projet</div>
+              </div>
+            </div>
+            <svg class="chev text-zinc-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="px-5 pb-5 space-y-3 border-t border-zinc-100 pt-4">
+            <div class="flex items-center gap-3 text-sm">
+              <div class="w-28 text-zinc-500 text-xs">Localisation</div>
+              <div class="flex-1 h-2 bg-zinc-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500" style="width: 100%"></div>
+              </div>
+              <div class="w-24 text-right text-zinc-700 text-xs font-medium">+20 / 20</div>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+              <div class="w-28 text-zinc-500 text-xs">Prix</div>
+              <div class="flex-1 h-2 bg-zinc-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500" style="width: 90%"></div>
+              </div>
+              <div class="w-24 text-right text-zinc-700 text-xs font-medium">+27 / 30</div>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+              <div class="w-28 text-zinc-500 text-xs">Surface</div>
+              <div class="flex-1 h-2 bg-zinc-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500" style="width: 85%"></div>
+              </div>
+              <div class="w-24 text-right text-zinc-700 text-xs font-medium">+17 / 20</div>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+              <div class="w-28 text-zinc-500 text-xs">Pièces</div>
+              <div class="flex-1 h-2 bg-zinc-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500" style="width: 100%"></div>
+              </div>
+              <div class="w-24 text-right text-zinc-700 text-xs font-medium">+10 / 10</div>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+              <div class="w-28 text-zinc-500 text-xs">Extérieur</div>
+              <div class="flex-1 h-2 bg-zinc-100 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-500" style="width: 50%"></div>
+              </div>
+              <div class="w-24 text-right text-zinc-700 text-xs font-medium">+5 / 10</div>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+              <div class="w-28 text-zinc-500 text-xs">Parking</div>
+              <div class="flex-1 h-2 bg-zinc-100 rounded-full overflow-hidden">
+                <div class="h-full bg-red-300" style="width: 0%"></div>
+              </div>
+              <div class="w-24 text-right text-zinc-500 text-xs">−1 / 10 <span class="text-red-600">(malus)</span></div>
+            </div>
+            <div class="pt-3 mt-2 border-t border-zinc-100 flex items-center justify-between">
+              <span class="text-xs text-zinc-500">Poids configurés par Marie le 12 avril.</span>
+              <a href="#" class="text-xs font-medium text-emerald-700 hover:underline">Modifier les poids →</a>
+            </div>
+          </div>
+        </details>
+
+        <!-- Description -->
+        <section class="bg-white rounded-2xl border border-zinc-200 p-5">
+          <h3 class="font-medium mb-2">Description</h3>
+          <p class="text-sm text-zinc-700 leading-relaxed">
+            Au cœur du quartier des Chartrons, dans un immeuble en pierre bordelaise, ce T4 traversant de 92 m² offre
+            une vue dégagée sur la rue calme. Trois chambres, séjour avec balcon de 8 m², cuisine équipée, salle de bains rénovée.
+            DPE C, charges modérées (180 €/mois), copropriété saine de 12 lots. Idéal famille ou couple télétravaillant.
+          </p>
+          <a href="#" class="inline-flex items-center gap-1.5 mt-3 text-xs font-medium text-emerald-700 hover:underline">
+            Voir l'annonce d'origine sur SeLoger
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+        </section>
+
+        <!-- Doublon suggéré (D-014) -->
+        <section class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+          <div class="text-amber-700 mt-0.5">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          </div>
+          <div class="flex-1 text-sm">
+            <div class="font-medium text-amber-900">Possible doublon détecté <span class="text-xs font-normal opacity-80">(confiance 84 %)</span></div>
+            <div class="text-amber-800/90 mt-0.5">Un autre bien dans ta liste partage la même surface, le même prix au m² et 3 photos similaires : <a href="#" class="font-medium underline">T4 Chartrons rue Notre-Dame</a>.</div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button class="text-xs font-medium px-3 py-1.5 rounded-lg bg-amber-700 text-white hover:bg-amber-800">Fusionner les deux</button>
+              <button class="text-xs font-medium px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100">Ce n'est pas un doublon</button>
+              <button class="text-xs font-medium px-3 py-1.5 rounded-lg text-amber-900 hover:bg-amber-100">Plus tard</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Colonne droite : décision et collaboration -->
+      <aside class="space-y-5">
+
+        <!-- Statut -->
+        <section class="bg-white rounded-2xl border border-zinc-200 p-5">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 font-medium mb-3">Statut du bien</div>
+          <div class="space-y-1">
+            <button data-status="à voir" class="status-btn w-full text-left text-sm px-3 py-2 rounded-lg hover:bg-zinc-50 flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-zinc-400 flex-shrink-0"></span>
+              <span>À voir</span>
+            </button>
+            <button data-status="intéressant" data-active="true" class="status-btn w-full text-left text-sm px-3 py-2 rounded-lg bg-blue-50 text-blue-900 ring-1 ring-blue-200 flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></span>
+              <span>Intéressant</span>
+              <span class="ml-auto text-xs font-medium">✓</span>
+            </button>
+            <button data-status="visite" class="status-btn w-full text-left text-sm px-3 py-2 rounded-lg hover:bg-zinc-50 flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500 flex-shrink-0"></span>
+              <span>Visite</span>
+            </button>
+            <button data-status="rejeté" class="status-btn w-full text-left text-sm px-3 py-2 rounded-lg hover:bg-zinc-50 flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-red-500 flex-shrink-0"></span>
+              <span>Rejeté</span>
+            </button>
+            <button data-status="coup de cœur" class="status-btn w-full text-left text-sm px-3 py-2 rounded-lg hover:bg-zinc-50 flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500 flex-shrink-0"></span>
+              <span>Coup de cœur</span>
+            </button>
+          </div>
+          <div class="text-[11px] text-zinc-500 mt-3 pt-3 border-t border-zinc-100">Statut posé par Marie il y a 2 jours.</div>
+        </section>
+
+        <!-- Décisions (D-005) -->
+        <section class="bg-white rounded-2xl border border-zinc-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-medium text-sm">Historique des décisions</h3>
+            <span class="text-xs text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-full">3</span>
+          </div>
+          <ol class="relative border-l-2 border-zinc-100 ml-2 space-y-4 pl-4">
+            <li class="relative">
+              <span class="absolute -left-[21px] top-1 w-3 h-3 bg-blue-500 rounded-full ring-2 ring-white"></span>
+              <div class="flex items-baseline gap-2">
+                <span class="font-medium text-sm">Marie</span>
+                <span class="text-zinc-400 text-xs">il y a 2j</span>
+              </div>
+              <div class="text-sm text-zinc-700 mt-0.5">Statut → <span class="font-medium text-blue-700">Intéressant</span></div>
+              <div class="text-xs text-zinc-500 mt-1 italic">"À garder, super localisation."</div>
+            </li>
+            <li class="relative">
+              <span class="absolute -left-[21px] top-1 w-3 h-3 bg-zinc-400 rounded-full ring-2 ring-white"></span>
+              <div class="flex items-baseline gap-2">
+                <span class="font-medium text-sm">Thomas</span>
+                <span class="text-zinc-400 text-xs">il y a 4j</span>
+              </div>
+              <div class="text-sm text-zinc-700 mt-0.5">Statut → <span class="font-medium">À voir</span></div>
+              <div class="text-xs text-zinc-500 mt-1">Motif : <span class="font-medium not-italic text-zinc-700">Localisation à étudier</span></div>
+            </li>
+            <li class="relative">
+              <span class="absolute -left-[21px] top-1 w-3 h-3 bg-emerald-500 rounded-full ring-2 ring-white"></span>
+              <div class="flex items-baseline gap-2">
+                <span class="font-medium text-sm">Marie</span>
+                <span class="text-zinc-400 text-xs">il y a 4j</span>
+              </div>
+              <div class="text-sm text-zinc-700 mt-0.5">Bien ajouté depuis SeLoger.</div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Commentaires -->
+        <section class="bg-white rounded-2xl border border-zinc-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-medium text-sm">Commentaires</h3>
+            <span class="text-xs text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-full">2</span>
+          </div>
+          <div class="space-y-4">
+            <div class="flex gap-2.5">
+              <div class="w-7 h-7 rounded-full bg-rose-200 flex items-center justify-center text-[11px] font-semibold text-rose-800 flex-shrink-0">M</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-baseline gap-2">
+                  <span class="font-medium text-sm">Marie</span>
+                  <span class="text-xs text-zinc-400">il y a 2j</span>
+                </div>
+                <p class="text-sm text-zinc-700 mt-0.5">Le balcon est petit mais le quartier compense largement. On pose une visite ?</p>
+                <div class="flex items-center gap-1.5 mt-1.5">
+                  <button class="text-xs px-2 py-0.5 rounded-full bg-zinc-100 hover:bg-zinc-200">👍 1</button>
+                  <button class="text-xs px-2 py-0.5 rounded-full hover:bg-zinc-100 text-zinc-400">❤️</button>
+                  <button class="text-xs px-2 py-0.5 rounded-full hover:bg-zinc-100 text-zinc-400">👎</button>
+                </div>
+              </div>
+            </div>
+            <div class="flex gap-2.5">
+              <div class="w-7 h-7 rounded-full bg-blue-200 flex items-center justify-center text-[11px] font-semibold text-blue-800 flex-shrink-0">T</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-baseline gap-2">
+                  <span class="font-medium text-sm">Thomas</span>
+                  <span class="text-xs text-zinc-400">il y a 1j</span>
+                </div>
+                <p class="text-sm text-zinc-700 mt-0.5">D'accord. Petit doute sur le DPE C — chauffage individuel ou collectif ? À demander en visite.</p>
+                <div class="flex items-center gap-1.5 mt-1.5">
+                  <button class="text-xs px-2 py-0.5 rounded-full bg-zinc-100 hover:bg-zinc-200">👍 1</button>
+                  <button class="text-xs px-2 py-0.5 rounded-full hover:bg-zinc-100 text-zinc-400">❤️</button>
+                  <button class="text-xs px-2 py-0.5 rounded-full hover:bg-zinc-100 text-zinc-400">👎</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-zinc-100 flex gap-2.5">
+            <div class="w-7 h-7 rounded-full bg-rose-200 flex items-center justify-center text-[11px] font-semibold text-rose-800 flex-shrink-0">M</div>
+            <input type="text" placeholder="Ajouter un commentaire…" class="flex-1 text-sm px-3 py-2 border border-zinc-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:border-emerald-400" />
+          </div>
+        </section>
+
+        <!-- Actions secondaires -->
+        <section class="space-y-2">
+          <button class="w-full text-sm px-3 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 flex items-center justify-center gap-2 text-zinc-700">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Marquer comme doublon manuellement
+          </button>
+          <button class="w-full text-sm px-3 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 flex items-center justify-center gap-2 text-zinc-700">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Voir sur la carte
+          </button>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // --- Galerie photo ---
+    const gallery = document.getElementById('gallery');
+    const counter = document.getElementById('photo-counter');
+    const prevBtn = document.getElementById('gallery-prev');
+    const nextBtn = document.getElementById('gallery-next');
+    const dots = document.querySelectorAll('.gallery-dot');
+    const total = dots.length;
+
+    function currentIndex() {
+      return Math.round(gallery.scrollLeft / gallery.clientWidth);
+    }
+    function syncGalleryUI() {
+      const i = currentIndex();
+      counter.textContent = `${i + 1} / ${total}`;
+      dots.forEach((d, n) => {
+        if (n === i) {
+          d.classList.add('bg-white', 'w-4');
+          d.classList.remove('bg-white/50');
+        } else {
+          d.classList.remove('bg-white', 'w-4');
+          d.classList.add('bg-white/50');
+        }
+      });
+      prevBtn.disabled = i === 0;
+      nextBtn.disabled = i === total - 1;
+    }
+    gallery.addEventListener('scroll', () => {
+      window.requestAnimationFrame(syncGalleryUI);
+    });
+    prevBtn.addEventListener('click', () => {
+      gallery.scrollBy({ left: -gallery.clientWidth, behavior: 'smooth' });
+    });
+    nextBtn.addEventListener('click', () => {
+      gallery.scrollBy({ left: gallery.clientWidth, behavior: 'smooth' });
+    });
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        gallery.scrollTo({ left: i * gallery.clientWidth, behavior: 'smooth' });
+      });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft') prevBtn.click();
+      if (e.key === 'ArrowRight') nextBtn.click();
+    });
+    syncGalleryUI();
+
+    // --- Sélecteur de statut ---
+    const statusStyles = {
+      'à voir':       { bg: 'bg-zinc-100', text: 'text-zinc-900', ring: 'ring-zinc-300', dot: 'bg-zinc-500' },
+      'intéressant':  { bg: 'bg-blue-50',  text: 'text-blue-900', ring: 'ring-blue-200', dot: 'bg-blue-500' },
+      'visite':       { bg: 'bg-amber-50', text: 'text-amber-900', ring: 'ring-amber-200', dot: 'bg-amber-500' },
+      'rejeté':       { bg: 'bg-red-50',   text: 'text-red-900',  ring: 'ring-red-200',  dot: 'bg-red-500' },
+      'coup de cœur': { bg: 'bg-rose-50',  text: 'text-rose-900', ring: 'ring-rose-200', dot: 'bg-rose-500' }
+    };
+    document.querySelectorAll('.status-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.status-btn').forEach(b => {
+          b.removeAttribute('data-active');
+          b.className = 'status-btn w-full text-left text-sm px-3 py-2 rounded-lg hover:bg-zinc-50 flex items-center gap-2.5';
+          const s = statusStyles[b.dataset.status];
+          b.innerHTML = `<span class="w-2 h-2 rounded-full ${s.dot} flex-shrink-0"></span><span>${b.dataset.status.charAt(0).toUpperCase() + b.dataset.status.slice(1)}</span>`;
+        });
+        const s = statusStyles[btn.dataset.status];
+        btn.setAttribute('data-active', 'true');
+        btn.className = `status-btn w-full text-left text-sm px-3 py-2 rounded-lg ${s.bg} ${s.text} ring-1 ${s.ring} flex items-center gap-2.5`;
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full ${s.dot} flex-shrink-0"></span><span>${btn.dataset.status.charAt(0).toUpperCase() + btn.dataset.status.slice(1)}</span><span class="ml-auto text-xs font-medium">✓</span>`;
+      });
+    });
+  </script>
+</body>
+</html>

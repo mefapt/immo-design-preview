@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuration du scoring — Recherche Bordeaux Métropole</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #e4e4e7;
+      border-radius: 3px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px; height: 18px;
+      background: #10b981;
+      border: 3px solid white;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(16,185,129,0.45);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px; height: 18px;
+      background: #10b981;
+      border: 3px solid white;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(16,185,129,0.45);
+    }
+    .crit-row.bloquant { border-color: #fca5a5; background: #fef2f2; }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen">
+
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-zinc-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
+      <a href="vue-liste.html" class="p-2 -ml-2 rounded-lg hover:bg-zinc-100" aria-label="Retour">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="flex-1 min-w-0">
+        <div class="text-[11px] text-zinc-500 uppercase tracking-wide">Paramètres du projet</div>
+        <h1 class="font-semibold text-sm truncate">Configuration du scoring</h1>
+      </div>
+      <div class="flex items-center -space-x-2">
+        <div class="w-7 h-7 rounded-full bg-rose-200 flex items-center justify-center text-[11px] font-semibold text-rose-800 ring-2 ring-white">M</div>
+        <div class="w-7 h-7 rounded-full bg-blue-200 flex items-center justify-center text-[11px] font-semibold text-blue-800 ring-2 ring-white">T</div>
+      </div>
+      <button id="save-btn" class="ml-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm">Enregistrer</button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 pb-12">
+
+    <!-- Intro -->
+    <section class="mb-6">
+      <h2 class="text-2xl font-bold leading-tight">Comment vous voulez juger un bien</h2>
+      <p class="text-sm text-zinc-600 mt-2 max-w-2xl leading-relaxed">
+        Le score sur 100 résume la pertinence d'un bien selon vos critères. Ajustez les poids :
+        plus un critère a un poids élevé, plus il pèse dans le score. Vous pouvez aussi marquer un critère comme <span class="font-semibold text-red-700">bloquant</span> :
+        un bien qui ne le respecte pas reçoit −20 points, peu importe le reste.
+      </p>
+      <div class="mt-3 text-xs text-zinc-500">Modifiable à tout moment. L'historique des poids est conservé pour comprendre l'évolution des scores.</div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
+
+      <!-- Critères -->
+      <section class="space-y-3">
+        <div class="flex items-baseline justify-between mb-2">
+          <h3 class="font-semibold">Critères et poids</h3>
+          <span class="text-xs text-zinc-500">Total des poids : <span id="total-weights" class="font-medium text-zinc-700">100</span></span>
+        </div>
+
+        <!-- Critère générique pour les 6 -->
+        <!-- Localisation -->
+        <div class="crit-row bg-white rounded-2xl border border-zinc-200 p-5">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-medium">Localisation</div>
+              <div class="text-xs text-zinc-500 mt-0.5">Quartiers favoris, rayon autour d'un point. Bordeaux centre + Chartrons + Caudéran.</div>
+            </div>
+            <label class="text-xs flex items-center gap-1.5 text-zinc-500">
+              <input type="checkbox" class="bloquant-toggle accent-red-600" data-crit="localisation"> Bloquant
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="range" min="0" max="40" value="20" class="weight-slider flex-1" data-crit="localisation" data-default="20" />
+            <span class="weight-value w-12 text-right font-semibold text-sm">20</span>
+            <button class="text-xs text-zinc-400 hover:text-zinc-700">Modifier la zone →</button>
+          </div>
+        </div>
+
+        <!-- Prix -->
+        <div class="crit-row bg-white rounded-2xl border border-zinc-200 p-5">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-medium">Prix</div>
+              <div class="text-xs text-zinc-500 mt-0.5">Budget cible 400 000 €. Bonus si en dessous, malus au-delà de 500 000 €.</div>
+            </div>
+            <label class="text-xs flex items-center gap-1.5 text-zinc-500">
+              <input type="checkbox" class="bloquant-toggle accent-red-600" data-crit="prix" checked> Bloquant
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="range" min="0" max="40" value="30" class="weight-slider flex-1" data-crit="prix" data-default="30" />
+            <span class="weight-value w-12 text-right font-semibold text-sm">30</span>
+            <button class="text-xs text-zinc-400 hover:text-zinc-700">Modifier la fourchette →</button>
+          </div>
+        </div>
+
+        <!-- Surface -->
+        <div class="crit-row bg-white rounded-2xl border border-zinc-200 p-5">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-medium">Surface</div>
+              <div class="text-xs text-zinc-500 mt-0.5">Au moins 80 m². Bonus au-delà de 100 m².</div>
+            </div>
+            <label class="text-xs flex items-center gap-1.5 text-zinc-500">
+              <input type="checkbox" class="bloquant-toggle accent-red-600" data-crit="surface"> Bloquant
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="range" min="0" max="40" value="20" class="weight-slider flex-1" data-crit="surface" data-default="20" />
+            <span class="weight-value w-12 text-right font-semibold text-sm">20</span>
+            <button class="text-xs text-zinc-400 hover:text-zinc-700">Modifier le seuil →</button>
+          </div>
+        </div>
+
+        <!-- Pièces -->
+        <div class="crit-row bg-white rounded-2xl border border-zinc-200 p-5">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-medium">Pièces et chambres</div>
+              <div class="text-xs text-zinc-500 mt-0.5">Au moins 4 pièces, 3 chambres.</div>
+            </div>
+            <label class="text-xs flex items-center gap-1.5 text-zinc-500">
+              <input type="checkbox" class="bloquant-toggle accent-red-600" data-crit="pieces"> Bloquant
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="range" min="0" max="40" value="10" class="weight-slider flex-1" data-crit="pieces" data-default="10" />
+            <span class="weight-value w-12 text-right font-semibold text-sm">10</span>
+            <button class="text-xs text-zinc-400 hover:text-zinc-700">Modifier le seuil →</button>
+          </div>
+        </div>
+
+        <!-- Extérieur -->
+        <div class="crit-row bg-white rounded-2xl border border-zinc-200 p-5">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 22V8a3 3 0 013-3h8a3 3 0 013 3v14"/><path d="M9 22V13h6v9"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-medium">Extérieur</div>
+              <div class="text-xs text-zinc-500 mt-0.5">Balcon, terrasse ou jardin.</div>
+            </div>
+            <label class="text-xs flex items-center gap-1.5 text-zinc-500">
+              <input type="checkbox" class="bloquant-toggle accent-red-600" data-crit="exterieur"> Bloquant
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="range" min="0" max="40" value="10" class="weight-slider flex-1" data-crit="exterieur" data-default="10" />
+            <span class="weight-value w-12 text-right font-semibold text-sm">10</span>
+          </div>
+        </div>
+
+        <!-- Parking / Type -->
+        <div class="crit-row bg-white rounded-2xl border border-zinc-200 p-5">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9h4a3 3 0 010 6h-4M9 9v8M9 13h4"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-medium">Parking ou garage</div>
+              <div class="text-xs text-zinc-500 mt-0.5">Bonus si présent. Léger malus sinon.</div>
+            </div>
+            <label class="text-xs flex items-center gap-1.5 text-zinc-500">
+              <input type="checkbox" class="bloquant-toggle accent-red-600" data-crit="parking"> Bloquant
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="range" min="0" max="40" value="10" class="weight-slider flex-1" data-crit="parking" data-default="10" />
+            <span class="weight-value w-12 text-right font-semibold text-sm">10</span>
+          </div>
+        </div>
+
+        <!-- Ajouter -->
+        <button class="w-full py-3 rounded-2xl border-2 border-dashed border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:border-zinc-400 inline-flex items-center justify-center gap-2">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Ajouter un critère personnalisé
+        </button>
+
+        <p class="text-xs text-zinc-500 mt-3 leading-relaxed">
+          Les poids relatifs déterminent l'importance de chaque critère. La normalisation se fait automatiquement :
+          tu peux mettre 30 ici et 50 là, le total est ramené à 100 pour le score final.
+        </p>
+      </section>
+
+      <!-- Preview score live -->
+      <aside class="space-y-4 lg:sticky lg:top-24 self-start">
+        <div class="bg-white rounded-2xl border border-zinc-200 overflow-hidden">
+          <div class="p-4 border-b border-zinc-100">
+            <div class="text-xs uppercase tracking-wide font-medium text-zinc-500 mb-1">Aperçu en direct</div>
+            <div class="font-medium text-sm">T4 Chartrons — 419 000 €</div>
+            <div class="text-xs text-zinc-500">92 m² · 4 pièces · balcon · DPE C</div>
+          </div>
+          <div class="p-5 text-center">
+            <div class="relative inline-flex">
+              <svg class="w-32 h-32 -rotate-90">
+                <circle cx="64" cy="64" r="56" fill="none" stroke="#e5e7eb" stroke-width="10"/>
+                <circle id="score-circle" cx="64" cy="64" r="56" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="351.86" stroke-dashoffset="77.4" style="transition: stroke-dashoffset 0.4s"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="score-value" class="text-3xl font-bold text-emerald-700">78</span>
+                <span class="text-[10px] uppercase text-zinc-500 tracking-wide">/ 100</span>
+              </div>
+            </div>
+            <div class="mt-3 text-xs text-zinc-500">Le score se met à jour quand tu bouges les curseurs</div>
+          </div>
+          <div class="px-5 pb-5 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-zinc-500">Localisation</span>
+              <span class="font-medium text-emerald-700">+20</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-zinc-500">Prix</span>
+              <span class="font-medium text-emerald-700">+27</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-zinc-500">Surface</span>
+              <span class="font-medium text-emerald-700">+17</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-zinc-500">Pièces</span>
+              <span class="font-medium text-emerald-700">+10</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-zinc-500">Extérieur</span>
+              <span class="font-medium text-amber-600">+5</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-zinc-500">Parking</span>
+              <span class="font-medium text-red-600">−1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-4">
+          <div class="text-xs font-medium text-zinc-700 mb-2">Historique des poids</div>
+          <ol class="text-xs text-zinc-600 space-y-1.5">
+            <li><span class="text-zinc-400">12 avril</span> — Marie : prix de 25 → 30</li>
+            <li><span class="text-zinc-400">9 avril</span> — Thomas : ajout du critère "extérieur"</li>
+            <li><span class="text-zinc-400">7 avril</span> — Marie : configuration initiale</li>
+          </ol>
+        </div>
+
+        <button class="w-full text-xs text-zinc-500 hover:text-zinc-700 py-2">Réinitialiser aux valeurs par défaut</button>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    function updateTotal() {
+      const total = Array.from(document.querySelectorAll('.weight-slider')).reduce((s, el) => s + parseInt(el.value, 10), 0);
+      document.getElementById('total-weights').textContent = total;
+    }
+    document.querySelectorAll('.weight-slider').forEach(slider => {
+      const valueEl = slider.parentElement.querySelector('.weight-value');
+      slider.addEventListener('input', () => {
+        valueEl.textContent = slider.value;
+        updateTotal();
+        // Animation visuelle du score (simulation)
+        const score = document.getElementById('score-value');
+        const circle = document.getElementById('score-circle');
+        const newScore = Math.max(50, Math.min(95, 78 + (Math.random() * 6 - 3)));
+        score.textContent = Math.round(newScore);
+        const circumference = 2 * Math.PI * 56;
+        circle.setAttribute('stroke-dashoffset', circumference * (1 - newScore / 100));
+      });
+    });
+    document.querySelectorAll('.bloquant-toggle').forEach(t => {
+      const row = t.closest('.crit-row');
+      if (t.checked) row.classList.add('bloquant');
+      t.addEventListener('change', () => {
+        if (t.checked) row.classList.add('bloquant');
+        else row.classList.remove('bloquant');
+      });
+    });
+    updateTotal();
+  </script>
+</body>
+</html>

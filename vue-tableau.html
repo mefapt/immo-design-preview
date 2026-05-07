@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vue tableau — Recherche Bordeaux Métropole</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    /* Scrollbar discrète */
+    .table-scroll::-webkit-scrollbar { height: 10px; }
+    .table-scroll::-webkit-scrollbar-track { background: #f4f4f5; border-radius: 5px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 5px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+
+    /* Sticky table */
+    table { border-collapse: separate; border-spacing: 0; }
+    thead th { position: sticky; top: 0; z-index: 10; background: white; }
+    tbody th.criterion { position: sticky; left: 0; z-index: 5; background: white; }
+    thead th.corner { position: sticky; top: 0; left: 0; z-index: 15; background: white; }
+    tr.section-row th.criterion { z-index: 6; }
+
+    .best-cell {
+      background-color: #ecfdf5;
+      color: #065f46;
+      font-weight: 600;
+      position: relative;
+    }
+    .best-cell::before {
+      content: '★';
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 9px;
+      color: #10b981;
+    }
+
+    /* DPE badge */
+    .dpe-A { background: #16a34a; color: white; }
+    .dpe-B { background: #65a30d; color: white; }
+    .dpe-C { background: #ca8a04; color: white; }
+    .dpe-D { background: #ea580c; color: white; }
+    .dpe-E { background: #dc2626; color: white; }
+    .dpe-F { background: #b91c1c; color: white; }
+    .dpe-G { background: #7f1d1d; color: white; }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen">
+
+  <!-- Top bar identique vue liste -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-zinc-200">
+    <div class="max-w-[1400px] mx-auto px-4 py-3 flex items-center gap-3">
+      <a href="vue-liste.html" class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white" aria-label="Accueil projet">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </a>
+      <div class="flex-1 min-w-0">
+        <div class="text-[11px] text-zinc-500 uppercase tracking-wide">Projet de recherche</div>
+        <h1 class="font-semibold text-sm truncate">Bordeaux Métropole 2026</h1>
+      </div>
+      <div class="flex items-center -space-x-2">
+        <div class="w-7 h-7 rounded-full bg-rose-200 flex items-center justify-center text-[11px] font-semibold text-rose-800 ring-2 ring-white" title="Marie">M</div>
+        <div class="w-7 h-7 rounded-full bg-blue-200 flex items-center justify-center text-[11px] font-semibold text-blue-800 ring-2 ring-white" title="Thomas">T</div>
+      </div>
+      <button class="p-2 rounded-lg hover:bg-zinc-100" aria-label="Paramètres">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-[1400px] mx-auto px-4 pt-5 pb-12">
+
+    <!-- Stats + Actions -->
+    <section class="flex flex-wrap items-end justify-between gap-4 mb-5">
+      <div>
+        <h2 class="text-2xl font-bold leading-tight">Comparer les biens</h2>
+        <div class="text-sm text-zinc-500 mt-1">4 biens sélectionnés sur les 8 de ta liste · ★ = meilleure valeur du critère</div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex bg-white border border-zinc-200 rounded-lg p-0.5">
+          <a href="vue-liste.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-zinc-600 hover:bg-zinc-50">Liste</a>
+          <button class="px-3 py-1.5 text-sm font-medium rounded-md bg-zinc-900 text-white">Tableau</button>
+          <a href="vue-carte.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-zinc-600 hover:bg-zinc-50">Carte</a>
+        </div>
+        <a href="modal-ajouter-bien.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Ajouter un bien
+        </a>
+      </div>
+    </section>
+
+    <!-- Sélection -->
+    <section class="mb-5 flex flex-wrap items-center gap-3 bg-white border border-zinc-200 rounded-xl px-4 py-3">
+      <div class="text-sm">
+        <span class="font-medium">Sélection actuelle</span>
+        <span class="text-zinc-500 ml-1">: par défaut, biens non rejetés et non archivés</span>
+      </div>
+      <button class="ml-auto text-xs font-medium text-emerald-700 hover:underline inline-flex items-center gap-1">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Modifier la sélection
+      </button>
+      <button class="text-xs font-medium text-zinc-600 hover:text-zinc-900 inline-flex items-center gap-1">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Exporter
+      </button>
+    </section>
+
+    <!-- Tableau -->
+    <div class="bg-white border border-zinc-200 rounded-2xl overflow-hidden">
+      <div class="table-scroll overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b-2 border-zinc-200">
+              <th class="corner align-bottom text-left p-4 w-[180px] min-w-[180px] border-r border-zinc-200">
+                <div class="text-[11px] font-medium text-zinc-500 uppercase tracking-wide">4 biens comparés</div>
+              </th>
+
+              <!-- Bien 1 : Chartrons -->
+              <th class="align-top p-4 min-w-[220px] text-left border-r border-zinc-100">
+                <a href="fiche-bien.html" class="block hover:opacity-90">
+                  <img src="https://picsum.photos/seed/immo1/400/250" class="w-full aspect-[4/3] object-cover rounded-lg mb-3" alt="" />
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[11px] text-zinc-500 uppercase tracking-wide font-medium">Chartrons</div>
+                      <div class="font-semibold text-sm leading-tight truncate">T4 avec balcon</div>
+                    </div>
+                    <span class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 text-sm font-bold flex items-center justify-center flex-shrink-0">78</span>
+                  </div>
+                  <div class="mt-2">
+                    <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-medium inline-flex items-center gap-1">
+                      <span class="w-1 h-1 rounded-full bg-blue-500"></span> Intéressant
+                    </span>
+                  </div>
+                </a>
+              </th>
+
+              <!-- Bien 2 : Caudéran -->
+              <th class="align-top p-4 min-w-[220px] text-left border-r border-zinc-100">
+                <a href="fiche-bien.html" class="block hover:opacity-90">
+                  <img src="https://picsum.photos/seed/immo3/400/250" class="w-full aspect-[4/3] object-cover rounded-lg mb-3" alt="" />
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[11px] text-zinc-500 uppercase tracking-wide font-medium">Caudéran</div>
+                      <div class="font-semibold text-sm leading-tight truncate">Maison 4 chambres</div>
+                    </div>
+                    <span class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 text-sm font-bold flex items-center justify-center flex-shrink-0">85</span>
+                  </div>
+                  <div class="mt-2">
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-medium inline-flex items-center gap-1">
+                      <span class="w-1 h-1 rounded-full bg-amber-500"></span> Visite
+                    </span>
+                  </div>
+                </a>
+              </th>
+
+              <!-- Bien 3 : Bacalan -->
+              <th class="align-top p-4 min-w-[220px] text-left border-r border-zinc-100">
+                <a href="fiche-bien.html" class="block hover:opacity-90">
+                  <img src="https://picsum.photos/seed/immo5/400/250" class="w-full aspect-[4/3] object-cover rounded-lg mb-3" alt="" />
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[11px] text-zinc-500 uppercase tracking-wide font-medium">Bacalan</div>
+                      <div class="font-semibold text-sm leading-tight truncate">Loft atypique</div>
+                    </div>
+                    <span class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 text-sm font-bold flex items-center justify-center flex-shrink-0">91</span>
+                  </div>
+                  <div class="mt-2">
+                    <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-medium inline-flex items-center gap-1">
+                      <span class="w-1 h-1 rounded-full bg-rose-500"></span> Coup de cœur
+                    </span>
+                  </div>
+                </a>
+              </th>
+
+              <!-- Bien 4 : Triangle d'Or -->
+              <th class="align-top p-4 min-w-[220px] text-left">
+                <a href="fiche-bien.html" class="block hover:opacity-90">
+                  <img src="https://picsum.photos/seed/immo6/400/250" class="w-full aspect-[4/3] object-cover rounded-lg mb-3" alt="" />
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[11px] text-zinc-500 uppercase tracking-wide font-medium">Triangle d'Or</div>
+                      <div class="font-semibold text-sm leading-tight truncate">T4 Bordeaux Centre</div>
+                    </div>
+                    <span class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 text-sm font-bold flex items-center justify-center flex-shrink-0">81</span>
+                  </div>
+                  <div class="mt-2">
+                    <span class="px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-medium inline-flex items-center gap-1">
+                      <span class="w-1 h-1 rounded-full bg-zinc-500"></span> À voir
+                    </span>
+                  </div>
+                </a>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <!-- Section : Prix -->
+            <tr class="section-row bg-zinc-50">
+              <th colspan="5" class="text-left px-4 py-2 text-[11px] uppercase tracking-wide font-semibold text-zinc-600 border-b border-zinc-200">Prix</th>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Prix de vente</th>
+              <td class="px-4 py-3 best-cell">419 000 €</td>
+              <td class="px-4 py-3">580 000 €</td>
+              <td class="px-4 py-3">449 000 €</td>
+              <td class="px-4 py-3">510 000 €</td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Prix au m²</th>
+              <td class="px-4 py-3">4 554 €</td>
+              <td class="px-4 py-3 best-cell">4 000 €</td>
+              <td class="px-4 py-3">4 082 €</td>
+              <td class="px-4 py-3">5 368 €</td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Charges mensuelles</th>
+              <td class="px-4 py-3">180 € <span class="text-zinc-400 text-xs">/mois</span></td>
+              <td class="px-4 py-3 best-cell">80 € <span class="text-emerald-700 text-xs">/mois</span></td>
+              <td class="px-4 py-3">250 € <span class="text-zinc-400 text-xs">/mois</span></td>
+              <td class="px-4 py-3">220 € <span class="text-zinc-400 text-xs">/mois</span></td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Évolution prix</th>
+              <td class="px-4 py-3 text-emerald-700 font-medium">↓ −6 000 € <span class="text-xs text-zinc-400">il y a 4j</span></td>
+              <td class="px-4 py-3 text-zinc-400">—</td>
+              <td class="px-4 py-3 text-zinc-400">—</td>
+              <td class="px-4 py-3 text-zinc-400">Nouveau</td>
+            </tr>
+
+            <!-- Section : Espace -->
+            <tr class="section-row bg-zinc-50">
+              <th colspan="5" class="text-left px-4 py-2 text-[11px] uppercase tracking-wide font-semibold text-zinc-600 border-y border-zinc-200">Espace</th>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Surface</th>
+              <td class="px-4 py-3">92 m²</td>
+              <td class="px-4 py-3 best-cell">145 m²</td>
+              <td class="px-4 py-3">110 m²</td>
+              <td class="px-4 py-3">95 m²</td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Pièces</th>
+              <td class="px-4 py-3">4</td>
+              <td class="px-4 py-3 best-cell">5</td>
+              <td class="px-4 py-3 text-zinc-400">— <span class="text-xs">(plateau)</span></td>
+              <td class="px-4 py-3">4</td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Chambres</th>
+              <td class="px-4 py-3">3</td>
+              <td class="px-4 py-3 best-cell">4</td>
+              <td class="px-4 py-3">2</td>
+              <td class="px-4 py-3">3</td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Étage</th>
+              <td class="px-4 py-3">3<sup>e</sup> <span class="text-xs text-zinc-400">+ ascenseur</span></td>
+              <td class="px-4 py-3">RDC</td>
+              <td class="px-4 py-3">2<sup>e</sup></td>
+              <td class="px-4 py-3">5<sup>e</sup> <span class="text-xs text-zinc-400">+ ascenseur</span></td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Extérieur</th>
+              <td class="px-4 py-3">Balcon 8 m²</td>
+              <td class="px-4 py-3 best-cell">Jardin 120 m²</td>
+              <td class="px-4 py-3">Terrasse 25 m²</td>
+              <td class="px-4 py-3 text-zinc-400">Aucun</td>
+            </tr>
+
+            <!-- Section : Confort -->
+            <tr class="section-row bg-zinc-50">
+              <th colspan="5" class="text-left px-4 py-2 text-[11px] uppercase tracking-wide font-semibold text-zinc-600 border-y border-zinc-200">Confort & énergie</th>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">DPE</th>
+              <td class="px-4 py-3"><span class="dpe-C inline-flex items-center justify-center w-7 h-7 rounded-md font-bold text-xs">C</span></td>
+              <td class="px-4 py-3 best-cell"><span class="dpe-B inline-flex items-center justify-center w-7 h-7 rounded-md font-bold text-xs">B</span></td>
+              <td class="px-4 py-3"><span class="dpe-D inline-flex items-center justify-center w-7 h-7 rounded-md font-bold text-xs">D</span></td>
+              <td class="px-4 py-3"><span class="dpe-C inline-flex items-center justify-center w-7 h-7 rounded-md font-bold text-xs">C</span></td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Parking</th>
+              <td class="px-4 py-3 text-zinc-400">Aucun</td>
+              <td class="px-4 py-3 best-cell">Garage 2 places</td>
+              <td class="px-4 py-3">Place extérieure</td>
+              <td class="px-4 py-3 text-zinc-400">Aucun</td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Cave</th>
+              <td class="px-4 py-3">Oui</td>
+              <td class="px-4 py-3">Oui</td>
+              <td class="px-4 py-3 text-zinc-400">Non</td>
+              <td class="px-4 py-3">Oui</td>
+            </tr>
+
+            <!-- Section : Notre projet -->
+            <tr class="section-row bg-zinc-50">
+              <th colspan="5" class="text-left px-4 py-2 text-[11px] uppercase tracking-wide font-semibold text-zinc-600 border-y border-zinc-200">Notre projet</th>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Score</th>
+              <td class="px-4 py-3"><span class="font-medium text-emerald-700">78</span><span class="text-zinc-400 text-xs"> / 100</span></td>
+              <td class="px-4 py-3"><span class="font-medium text-emerald-700">85</span><span class="text-zinc-400 text-xs"> / 100</span></td>
+              <td class="px-4 py-3 best-cell">91 <span class="text-emerald-800/70 text-xs">/ 100</span></td>
+              <td class="px-4 py-3"><span class="font-medium text-emerald-700">81</span><span class="text-zinc-400 text-xs"> / 100</span></td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Sources</th>
+              <td class="px-4 py-3"><span class="text-xs text-zinc-700">SeLoger + Leboncoin</span></td>
+              <td class="px-4 py-3"><span class="text-xs text-zinc-700">SeLoger</span></td>
+              <td class="px-4 py-3"><span class="text-xs text-zinc-700">Bien'ici</span></td>
+              <td class="px-4 py-3"><span class="text-xs text-zinc-700">SeLoger</span></td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Dernier commentaire</th>
+              <td class="px-4 py-3">
+                <div class="flex items-baseline gap-1.5 text-xs">
+                  <span class="w-4 h-4 rounded-full bg-rose-200 flex items-center justify-center text-[8px] font-semibold text-rose-800">M</span>
+                  <span class="truncate">"Visite ?"</span>
+                </div>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex items-baseline gap-1.5 text-xs">
+                  <span class="w-4 h-4 rounded-full bg-blue-200 flex items-center justify-center text-[8px] font-semibold text-blue-800">T</span>
+                  <span class="truncate">"Le jardin est top"</span>
+                </div>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex items-baseline gap-1.5 text-xs">
+                  <span class="w-4 h-4 rounded-full bg-blue-200 flex items-center justify-center text-[8px] font-semibold text-blue-800">T</span>
+                  <span class="truncate">"On y va !"</span>
+                </div>
+              </td>
+              <td class="px-4 py-3 text-zinc-400 text-xs">Aucun</td>
+            </tr>
+            <tr class="border-b border-zinc-100">
+              <th class="criterion text-left px-4 py-3 text-zinc-500 font-normal text-xs border-r border-zinc-100">Ajouté</th>
+              <td class="px-4 py-3 text-xs text-zinc-600">il y a 4 jours</td>
+              <td class="px-4 py-3 text-xs text-zinc-600">il y a 6 jours</td>
+              <td class="px-4 py-3 text-xs text-zinc-600">il y a 9 jours</td>
+              <td class="px-4 py-3 text-xs text-emerald-700 font-medium">il y a 3h</td>
+            </tr>
+
+            <!-- Actions -->
+            <tr>
+              <th class="criterion text-left px-4 py-4 border-r border-zinc-100"></th>
+              <td class="px-4 py-4">
+                <a href="fiche-bien.html" class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline">
+                  Ouvrir la fiche
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+              </td>
+              <td class="px-4 py-4">
+                <a href="fiche-bien.html" class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline">
+                  Ouvrir la fiche
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+              </td>
+              <td class="px-4 py-4">
+                <a href="fiche-bien.html" class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline">
+                  Ouvrir la fiche
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+              </td>
+              <td class="px-4 py-4">
+                <a href="fiche-bien.html" class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline">
+                  Ouvrir la fiche
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Légende mobile -->
+    <p class="text-xs text-zinc-500 mt-4 sm:hidden">↔ Fais glisser le tableau horizontalement pour comparer toutes les colonnes.</p>
+
+  </main>
+</body>
+</html>

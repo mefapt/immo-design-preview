@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paramètres du projet — Immo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }</style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen">
+
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-zinc-200">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
+      <a href="vue-liste.html" class="p-2 -ml-2 rounded-lg hover:bg-zinc-100" aria-label="Retour">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="flex-1 min-w-0">
+        <div class="text-[11px] text-zinc-500 uppercase tracking-wide">Paramètres</div>
+        <h1 class="font-semibold text-sm truncate">Bordeaux Métropole 2026</h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Détails du projet -->
+    <section class="bg-white rounded-2xl border border-zinc-200 p-5">
+      <h2 class="font-semibold mb-4">Détails du projet</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="text-[11px] uppercase tracking-wide text-zinc-500 font-medium">Nom du projet</label>
+          <input type="text" value="Bordeaux Métropole 2026" class="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:border-emerald-400" />
+        </div>
+        <div>
+          <label class="text-[11px] uppercase tracking-wide text-zinc-500 font-medium">Description (optionnel)</label>
+          <textarea rows="2" placeholder="Notre recherche pour s'installer à Bordeaux d'ici l'été 2026" class="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:border-emerald-400 resize-none">Notre recherche pour s'installer à Bordeaux d'ici l'été 2026.</textarea>
+        </div>
+        <div>
+          <label class="text-[11px] uppercase tracking-wide text-zinc-500 font-medium">Vue par défaut</label>
+          <div class="mt-1.5 inline-flex bg-zinc-100 rounded-lg p-0.5">
+            <button class="px-3 py-1.5 text-sm font-medium rounded-md bg-white text-zinc-900 shadow-sm">Liste</button>
+            <button class="px-3 py-1.5 text-sm font-medium rounded-md text-zinc-600 hover:bg-zinc-50">Tableau</button>
+            <button class="px-3 py-1.5 text-sm font-medium rounded-md text-zinc-600 hover:bg-zinc-50">Carte</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Membres du projet -->
+    <section class="bg-white rounded-2xl border border-zinc-200 p-5">
+      <div class="flex items-baseline justify-between mb-4">
+        <div>
+          <h2 class="font-semibold">Qui participe</h2>
+          <p class="text-xs text-zinc-500 mt-0.5">Au MVP, un projet a un propriétaire et peut inviter une personne par lien magique.</p>
+        </div>
+      </div>
+
+      <!-- Owner -->
+      <div class="flex items-center gap-3 py-3 border-b border-zinc-100">
+        <div class="w-10 h-10 rounded-full bg-rose-200 flex items-center justify-center text-sm font-semibold text-rose-800">M</div>
+        <div class="flex-1 min-w-0">
+          <div class="font-medium text-sm">Marie <span class="text-xs text-zinc-500 font-normal">(toi)</span></div>
+          <div class="text-xs text-zinc-500">marie@exemple.fr</div>
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">Propriétaire</span>
+      </div>
+
+      <!-- Invité -->
+      <div class="flex items-center gap-3 py-3">
+        <div class="w-10 h-10 rounded-full bg-blue-200 flex items-center justify-center text-sm font-semibold text-blue-800">T</div>
+        <div class="flex-1 min-w-0">
+          <div class="font-medium text-sm">Thomas</div>
+          <div class="text-xs text-zinc-500">a rejoint il y a 4 jours · pas de compte</div>
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 font-medium">Invité</span>
+        <button class="text-xs text-red-600 hover:text-red-700 hover:underline px-2">Retirer</button>
+      </div>
+
+      <!-- Lien magique -->
+      <div class="mt-3 pt-4 border-t border-zinc-100">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 font-medium mb-2">Lien d'invitation actif</div>
+        <div class="flex gap-2">
+          <input type="text" readonly value="https://immo.app/invite/Xv8kLpQm9tRnY3sB" class="flex-1 px-3 py-2 border border-zinc-300 rounded-lg text-xs font-mono bg-zinc-50 text-zinc-600 focus:outline-none focus:ring-2 focus:ring-emerald-200" />
+          <button class="px-3 py-2 rounded-lg border border-zinc-300 text-sm font-medium hover:bg-zinc-50 inline-flex items-center gap-1.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copier
+          </button>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-xs text-zinc-500">
+          <span>Expire le 30 mai 2026 · utilisé 1 fois</span>
+          <button class="text-emerald-700 hover:underline font-medium">Régénérer un nouveau lien</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notifications -->
+    <section class="bg-white rounded-2xl border border-zinc-200 p-5">
+      <h2 class="font-semibold mb-4">Notifications</h2>
+      <div class="space-y-3 text-sm">
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" checked class="mt-0.5 accent-emerald-600" />
+          <div>
+            <div class="font-medium">Activité de mon co-équipier</div>
+            <div class="text-xs text-zinc-500">Email digest 1×/12h max sur les commentaires et changements de statut.</div>
+          </div>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" checked class="mt-0.5 accent-emerald-600" />
+          <div>
+            <div class="font-medium">Doublons détectés automatiquement</div>
+            <div class="text-xs text-zinc-500">Email quand un possible doublon est détecté entre deux annonces.</div>
+          </div>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="mt-0.5 accent-emerald-600" />
+          <div>
+            <div class="font-medium">Baisses de prix <span class="text-xs text-zinc-400 font-normal">(V1)</span></div>
+            <div class="text-xs text-zinc-500">Email dès qu'une annonce favorite voit son prix baisser. Pas encore actif.</div>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- Export et données -->
+    <section class="bg-white rounded-2xl border border-zinc-200 p-5">
+      <h2 class="font-semibold mb-4">Tes données</h2>
+      <div class="space-y-3">
+        <button class="w-full text-left px-3 py-2.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 flex items-center justify-between">
+          <span class="text-sm">Exporter mes biens en JSON</span>
+          <svg class="text-zinc-400" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="w-full text-left px-3 py-2.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 flex items-center justify-between">
+          <span class="text-sm">Voir l'archive des biens écartés</span>
+          <span class="text-xs text-zinc-500">1 bien archivé →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Zone dangereuse -->
+    <section class="bg-white rounded-2xl border border-red-200 p-5">
+      <h2 class="font-semibold text-red-900 mb-1">Zone dangereuse</h2>
+      <p class="text-xs text-zinc-500 mb-4">Actions irréversibles. Réfléchis à deux fois.</p>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-red-50 border border-red-100">
+          <div class="min-w-0">
+            <div class="text-sm font-medium text-red-900">Supprimer définitivement les biens archivés</div>
+            <div class="text-xs text-red-800/80">Tu peux toujours les ré-ajouter plus tard depuis leur URL d'origine.</div>
+          </div>
+          <button class="px-3 py-1.5 rounded-md text-xs font-medium border border-red-300 text-red-700 hover:bg-red-100 whitespace-nowrap">Supprimer (1)</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-red-50 border border-red-100">
+          <div class="min-w-0">
+            <div class="text-sm font-medium text-red-900">Supprimer ce projet</div>
+            <div class="text-xs text-red-800/80">Tous les biens, commentaires et décisions seront perdus. Thomas perdra l'accès.</div>
+          </div>
+          <button class="px-3 py-1.5 rounded-md text-xs font-medium bg-red-600 text-white hover:bg-red-700 whitespace-nowrap">Supprimer le projet</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="text-center text-xs text-zinc-400 pt-2 pb-6">Les modifications sont enregistrées automatiquement.</p>
+  </main>
+</body>
+</html>

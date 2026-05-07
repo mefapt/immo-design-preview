@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vue carte — Recherche Bordeaux Métropole</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .chip { transition: all 0.15s; }
+    .chip:hover { background-color: #f4f4f5; }
+    .chip[data-active="true"] { background-color: #18181b; color: white; }
+    #map { height: 100%; width: 100%; z-index: 0; }
+    .leaflet-popup-content-wrapper { border-radius: 12px; padding: 0; }
+    .leaflet-popup-content { margin: 0; width: 240px !important; }
+    .leaflet-container { font-family: inherit; }
+
+    .bien-marker {
+      width: 38px; height: 38px;
+      border-radius: 50% 50% 50% 0;
+      border: 2px solid white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      transform: rotate(-45deg);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .bien-marker > span { transform: rotate(45deg); }
+    .bien-marker:hover { transform: rotate(-45deg) scale(1.15); }
+    .bien-marker.selected {
+      transform: rotate(-45deg) scale(1.2);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+      z-index: 1000;
+    }
+
+    .bien-card { transition: all 0.15s; cursor: pointer; }
+    .bien-card:hover { background-color: #fafafa; }
+    .bien-card.selected { background-color: #ecfdf5; border-color: #10b981; }
+
+    .panel-scroll::-webkit-scrollbar { width: 6px; }
+    .panel-scroll::-webkit-scrollbar-track { background: #f4f4f5; }
+    .panel-scroll::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen">
+
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-zinc-200">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex items-center gap-3">
+      <a href="vue-liste.html" class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white" aria-label="Accueil projet">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </a>
+      <div class="flex-1 min-w-0">
+        <div class="text-[11px] text-zinc-500 uppercase tracking-wide">Projet de recherche</div>
+        <h1 class="font-semibold text-sm truncate">Bordeaux Métropole 2026</h1>
+      </div>
+      <div class="flex items-center -space-x-2">
+        <div class="w-7 h-7 rounded-full bg-rose-200 flex items-center justify-center text-[11px] font-semibold text-rose-800 ring-2 ring-white" title="Marie">M</div>
+        <div class="w-7 h-7 rounded-full bg-blue-200 flex items-center justify-center text-[11px] font-semibold text-blue-800 ring-2 ring-white" title="Thomas">T</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-[1600px] mx-auto px-4 pt-4 pb-3">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
+      <div>
+        <h2 class="text-2xl font-bold leading-tight">Carte des biens</h2>
+        <div class="text-sm text-zinc-500 mt-0.5">6 biens géolocalisés sur les 8 de la liste · clique sur un marqueur ou une carte pour synchroniser</div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex bg-white border border-zinc-200 rounded-lg p-0.5">
+          <a href="vue-liste.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-zinc-600 hover:bg-zinc-50">Liste</a>
+          <a href="vue-tableau.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-zinc-600 hover:bg-zinc-50">Tableau</a>
+          <button class="px-3 py-1.5 text-sm font-medium rounded-md bg-zinc-900 text-white">Carte</button>
+        </div>
+        <a href="modal-ajouter-bien.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Ajouter un bien
+        </a>
+      </div>
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4">
+      <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200" data-active="true">Tous <span class="text-zinc-400 ml-1">6</span></button>
+      <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200 inline-flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span> À voir <span class="text-zinc-400 ml-1">2</span>
+      </button>
+      <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200 inline-flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Intéressant <span class="text-zinc-400 ml-1">1</span>
+      </button>
+      <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200 inline-flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Visite <span class="text-zinc-400 ml-1">1</span>
+      </button>
+      <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200 inline-flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Coup de cœur <span class="text-zinc-400 ml-1">1</span>
+      </button>
+      <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200 inline-flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Rejeté <span class="text-zinc-400 ml-1">1</span>
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-[1600px] mx-auto px-4 pb-4">
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-4 h-[calc(100vh-260px)] min-h-[500px]">
+
+      <div class="rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-100 relative order-2 lg:order-1">
+        <div id="map"></div>
+      </div>
+
+      <aside class="bg-white rounded-2xl border border-zinc-200 flex flex-col order-1 lg:order-2 max-h-[40vh] lg:max-h-none">
+        <div class="px-4 py-3 border-b border-zinc-200 flex items-center justify-between">
+          <span class="text-sm font-medium">6 biens visibles</span>
+          <span class="text-xs text-zinc-500">Trié par score ↓</span>
+        </div>
+        <div id="bien-list" class="flex-1 overflow-y-auto panel-scroll divide-y divide-zinc-100">
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const biens = [
+      { id: 'b1', title: 'Loft Bacalan',                lat: 44.8638, lng: -0.5603, price: 449000, surface: 110, score: 91, status: 'coup de cœur', district: 'Bacalan', img: 5 },
+      { id: 'b2', title: 'Maison Caudéran',             lat: 44.8418, lng: -0.6109, price: 580000, surface: 145, score: 85, status: 'visite',         district: 'Caudéran', img: 3 },
+      { id: 'b3', title: 'T4 Triangle d\'Or',           lat: 44.8439, lng: -0.5778, price: 510000, surface: 95,  score: 81, status: 'à voir',         district: "Triangle d'Or", img: 6 },
+      { id: 'b4', title: 'T4 Chartrons',                lat: 44.8569, lng: -0.5783, price: 419000, surface: 92,  score: 78, status: 'intéressant',    district: 'Chartrons', img: 1 },
+      { id: 'b5', title: 'T3 Chartrons rue Notre-Dame', lat: 44.8534, lng: -0.5803, price: 359000, surface: 78,  score: 72, status: 'à voir',         district: 'Chartrons', img: 2 },
+      { id: 'b6', title: 'T3 Saint-Michel',             lat: 44.8344, lng: -0.5673, price: 295000, surface: 65,  score: 54, status: 'rejeté',         district: 'Saint-Michel', img: 7, faded: true },
+    ];
+
+    const statusColors = {
+      'à voir':       { bg: '#71717a', dot: 'bg-zinc-500',  pillBg: 'bg-zinc-100',  pillText: 'text-zinc-700',  label: 'À voir' },
+      'intéressant':  { bg: '#3b82f6', dot: 'bg-blue-500',  pillBg: 'bg-blue-100',  pillText: 'text-blue-800',  label: 'Intéressant' },
+      'visite':       { bg: '#f59e0b', dot: 'bg-amber-500', pillBg: 'bg-amber-100', pillText: 'text-amber-800', label: 'Visite' },
+      'rejeté':       { bg: '#ef4444', dot: 'bg-red-500',   pillBg: 'bg-red-100',   pillText: 'text-red-800',   label: 'Rejeté' },
+      'coup de cœur': { bg: '#f43f5e', dot: 'bg-rose-500',  pillBg: 'bg-rose-100',  pillText: 'text-rose-800',  label: 'Coup de cœur' },
+    };
+
+    const map = L.map('map', { scrollWheelZoom: true, attributionControl: true }).setView([44.847, -0.58], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap',
+      maxZoom: 19,
+    }).addTo(map);
+
+    const markers = {};
+    const cards = {};
+
+    function selectBien(id, source) {
+      Object.values(markers).forEach(m => m.getElement()?.classList.remove('selected'));
+      Object.values(cards).forEach(c => c.classList.remove('selected'));
+      const marker = markers[id];
+      const card = cards[id];
+      if (marker) {
+        marker.getElement()?.classList.add('selected');
+        if (source !== 'marker') map.flyTo(marker.getLatLng(), 15, { duration: 0.6 });
+        marker.openPopup();
+      }
+      if (card) {
+        card.classList.add('selected');
+        if (source !== 'card') card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    biens.forEach(b => {
+      const sc = statusColors[b.status];
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="bien-marker" style="background:${sc.bg};opacity:${b.faded ? 0.55 : 1}"><span>${b.score}</span></div>`,
+        iconSize: [38, 38],
+        iconAnchor: [19, 38],
+        popupAnchor: [0, -36],
+      });
+      const marker = L.marker([b.lat, b.lng], { icon }).addTo(map);
+      const popup = `
+        <a href="fiche-bien.html" class="block overflow-hidden rounded-xl bg-white">
+          <img src="https://picsum.photos/seed/immo${b.img}/400/220" class="w-full h-28 object-cover" />
+          <div class="p-3">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${sc.pillBg} ${sc.pillText}">${sc.label}</span>
+              <span class="text-xs font-bold text-emerald-700">${b.score}</span>
+            </div>
+            <div class="font-semibold text-sm truncate">${b.title}</div>
+            <div class="text-xs text-zinc-500">${b.surface} m² · ${b.district}</div>
+            <div class="mt-1 font-bold">${b.price.toLocaleString('fr-FR')} €</div>
+            <div class="mt-2 text-xs font-medium text-emerald-700">Ouvrir la fiche →</div>
+          </div>
+        </a>`;
+      marker.bindPopup(popup, { closeButton: false, offset: L.point(0, -8), maxWidth: 260 });
+      marker.on('click', () => selectBien(b.id, 'marker'));
+      markers[b.id] = marker;
+    });
+
+    const list = document.getElementById('bien-list');
+    biens.forEach(b => {
+      const sc = statusColors[b.status];
+      const card = document.createElement('div');
+      card.className = 'bien-card px-4 py-3 flex gap-3 border border-transparent';
+      card.innerHTML = `
+        <div class="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
+          <img src="https://picsum.photos/seed/immo${b.img}/200/200" class="w-full h-full object-cover ${b.faded ? 'grayscale opacity-75' : ''}" />
+          <span class="absolute top-1 left-1 w-5 h-5 text-[10px] font-bold rounded-full bg-white text-emerald-700 flex items-center justify-center shadow-sm">${b.score}</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-semibold text-sm truncate">${b.title}</span>
+            <span class="text-sm font-bold whitespace-nowrap">${b.price.toLocaleString('fr-FR')} €</span>
+          </div>
+          <div class="text-xs text-zinc-500 mt-0.5">${b.surface} m² · ${b.district}</div>
+          <div class="mt-1.5">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${sc.pillBg} ${sc.pillText} inline-flex items-center gap-1">
+              <span class="w-1 h-1 rounded-full ${sc.dot}"></span>${sc.label}
+            </span>
+          </div>
+        </div>
+      `;
+      card.addEventListener('click', () => selectBien(b.id, 'card'));
+      list.appendChild(card);
+      cards[b.id] = card;
+    });
+
+    // Toggle des chips de filtre
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(c => c.removeAttribute('data-active'));
+        chip.setAttribute('data-active', 'true');
+      });
+    });
+
+    // Sélectionner par défaut le coup de cœur
+    setTimeout(() => selectBien('b1', 'auto'), 300);
+  </script>
+</body>
+</html>

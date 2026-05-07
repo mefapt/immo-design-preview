@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vue liste — Recherche Bordeaux Métropole</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .chip { transition: all 0.15s; }
+    .chip:hover { background-color: #f4f4f5; }
+    .chip[data-active="true"] { background-color: #18181b; color: white; }
+    .card { transition: transform 0.15s, box-shadow 0.15s; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.15); }
+    .filter-scroll { scrollbar-width: none; }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen">
+
+  <!-- Top bar -->
+  <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-zinc-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="text-[11px] text-zinc-500 uppercase tracking-wide">Projet de recherche</div>
+        <h1 class="font-semibold text-sm truncate">Bordeaux Métropole 2026</h1>
+      </div>
+      <div class="flex items-center -space-x-2">
+        <div class="w-7 h-7 rounded-full bg-rose-200 flex items-center justify-center text-[11px] font-semibold text-rose-800 ring-2 ring-white" title="Marie">M</div>
+        <div class="w-7 h-7 rounded-full bg-blue-200 flex items-center justify-center text-[11px] font-semibold text-blue-800 ring-2 ring-white" title="Thomas">T</div>
+      </div>
+      <button class="p-2 rounded-lg hover:bg-zinc-100" aria-label="Paramètres">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-5 pb-12">
+
+    <!-- Stats + Actions -->
+    <section class="flex flex-wrap items-end justify-between gap-4 mb-5">
+      <div>
+        <h2 class="text-2xl font-bold leading-tight">8 biens dans ta liste</h2>
+        <div class="text-sm text-zinc-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>1 visite prévue</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>1 coup de cœur</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>2 intéressants</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>1 doublon à valider</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex bg-white border border-zinc-200 rounded-lg p-0.5">
+          <button class="px-3 py-1.5 text-sm font-medium rounded-md bg-zinc-900 text-white">Liste</button>
+          <a href="vue-tableau.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-zinc-600 hover:bg-zinc-50">Tableau</a>
+          <a href="vue-carte.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-zinc-600 hover:bg-zinc-50">Carte</a>
+        </div>
+        <a href="modal-ajouter-bien.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Ajouter un bien
+        </a>
+      </div>
+    </section>
+
+    <!-- Doublon banner si en attente -->
+    <a href="fiche-bien.html" class="mb-5 flex items-center gap-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 hover:bg-amber-100 transition">
+      <div class="text-amber-700">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      </div>
+      <div class="flex-1 text-sm">
+        <span class="font-medium text-amber-900">1 doublon possible à valider</span>
+        <span class="text-amber-800/80"> · "T4 Chartrons" et "T4 Notre-Dame" partagent surface, prix au m² et 3 photos.</span>
+      </div>
+      <span class="text-xs font-medium text-amber-700">Examiner →</span>
+    </a>
+
+    <!-- Filtres -->
+    <section class="mb-6 space-y-3">
+      <!-- Recherche + tri -->
+      <div class="flex gap-2 flex-wrap">
+        <div class="relative flex-1 min-w-[200px]">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" placeholder="Rechercher un bien, un quartier…" class="w-full pl-9 pr-3 py-2 bg-white border border-zinc-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:border-emerald-400" />
+        </div>
+        <select class="px-3 py-2 bg-white border border-zinc-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200">
+          <option>Trier : Plus récent</option>
+          <option>Score décroissant</option>
+          <option>Prix croissant</option>
+          <option>Prix décroissant</option>
+          <option>Prix au m²</option>
+          <option>Surface décroissante</option>
+        </select>
+        <button class="px-3 py-2 bg-white border border-zinc-200 rounded-lg text-sm flex items-center gap-1.5 hover:bg-zinc-50">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+          Filtres
+        </button>
+      </div>
+
+      <!-- Chips de statut -->
+      <div class="filter-scroll flex gap-2 overflow-x-auto pb-1 -mx-4 px-4">
+        <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200" data-active="true">Tous <span class="text-zinc-400 ml-1">8</span></button>
+        <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200 inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span> À voir <span class="text-zinc-400 ml-1">3</span>
+        </button>
+        <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200 inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Intéressant <span class="text-zinc-400 ml-1">2</span>
+        </button>
+        <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200 inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Visite <span class="text-zinc-400 ml-1">1</span>
+        </button>
+        <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200 inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Coup de cœur <span class="text-zinc-400 ml-1">1</span>
+        </button>
+        <button class="chip flex-shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-zinc-200 inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Rejeté <span class="text-zinc-400 ml-1">1</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Grille de cartes -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      <!-- Card 1 : Intéressant, multi-source -->
+      <a href="fiche-bien.html" class="card group bg-white rounded-2xl border border-zinc-200 overflow-hidden block">
+        <div class="relative aspect-[4/3] bg-zinc-100">
+          <img src="https://picsum.photos/seed/immo1/600/450" class="w-full h-full object-cover" alt="" />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-blue-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span> Intéressant
+          </span>
+          <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-emerald-700 text-sm font-bold flex items-center justify-center shadow-sm">78</span>
+          <span class="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-black/55 backdrop-blur text-white text-[10px] font-medium">2 sources · meilleur prix</span>
+        </div>
+        <div class="p-4">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-lg font-bold">419 000 €</span>
+            <span class="text-xs text-zinc-500">4 554 €/m²</span>
+          </div>
+          <h3 class="mt-1 font-medium text-sm leading-snug">T4 avec balcon — Chartrons</h3>
+          <div class="text-xs text-zinc-500 mt-0.5">92 m² · 4 pièces · 33000 Bordeaux</div>
+          <div class="mt-3 pt-3 border-t border-zinc-100 flex items-center justify-between text-xs">
+            <span class="text-zinc-600 inline-flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-rose-200 flex items-center justify-center text-[9px] font-semibold text-rose-800">M</span>
+              <span class="truncate">Visite ?</span>
+            </span>
+            <span class="text-emerald-700 font-medium whitespace-nowrap">↓ −6 000 €</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 2 : À voir, doublon possible -->
+      <a href="fiche-bien.html" class="card group bg-white rounded-2xl border border-zinc-200 overflow-hidden block">
+        <div class="relative aspect-[4/3] bg-zinc-100">
+          <img src="https://picsum.photos/seed/immo2/600/450" class="w-full h-full object-cover" alt="" />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-zinc-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span> À voir
+          </span>
+          <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-emerald-700 text-sm font-bold flex items-center justify-center shadow-sm">72</span>
+          <span class="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-semibold inline-flex items-center gap-1">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+            Doublon possible
+          </span>
+        </div>
+        <div class="p-4">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-lg font-bold">359 000 €</span>
+            <span class="text-xs text-zinc-500">4 603 €/m²</span>
+          </div>
+          <h3 class="mt-1 font-medium text-sm leading-snug">T3 Chartrons rue Notre-Dame</h3>
+          <div class="text-xs text-zinc-500 mt-0.5">78 m² · 3 pièces · 33000 Bordeaux</div>
+          <div class="mt-3 pt-3 border-t border-zinc-100 flex items-center justify-between text-xs">
+            <span class="text-zinc-500">Source : PAP</span>
+            <span class="text-zinc-500">Ajouté il y a 5j</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 3 : Visite prévue -->
+      <a href="fiche-bien.html" class="card group bg-white rounded-2xl border border-zinc-200 overflow-hidden block">
+        <div class="relative aspect-[4/3] bg-zinc-100">
+          <img src="https://picsum.photos/seed/immo3/600/450" class="w-full h-full object-cover" alt="" />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span> Visite
+          </span>
+          <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-emerald-700 text-sm font-bold flex items-center justify-center shadow-sm">85</span>
+        </div>
+        <div class="p-4">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-lg font-bold">580 000 €</span>
+            <span class="text-xs text-zinc-500">4 000 €/m²</span>
+          </div>
+          <h3 class="mt-1 font-medium text-sm leading-snug">Maison 4 chambres avec jardin</h3>
+          <div class="text-xs text-zinc-500 mt-0.5">145 m² · 5 pièces · Caudéran</div>
+          <div class="mt-3 pt-3 border-t border-zinc-100 flex items-center justify-between text-xs">
+            <span class="text-amber-700 font-medium inline-flex items-center gap-1">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Visite jeudi 8 mai 14h
+            </span>
+            <span class="text-zinc-400">SeLoger</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 4 : Coup de cœur -->
+      <a href="fiche-bien.html" class="card group bg-white rounded-2xl border border-zinc-200 overflow-hidden block">
+        <div class="relative aspect-[4/3] bg-zinc-100">
+          <img src="https://picsum.photos/seed/immo5/600/450" class="w-full h-full object-cover" alt="" />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-rose-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span> Coup de cœur
+          </span>
+          <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-emerald-700 text-sm font-bold flex items-center justify-center shadow-sm">91</span>
+        </div>
+        <div class="p-4">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-lg font-bold">449 000 €</span>
+            <span class="text-xs text-zinc-500">4 082 €/m²</span>
+          </div>
+          <h3 class="mt-1 font-medium text-sm leading-snug">Loft atypique — Bacalan</h3>
+          <div class="text-xs text-zinc-500 mt-0.5">110 m² · plateau ouvert · Bordeaux</div>
+          <div class="mt-3 pt-3 border-t border-zinc-100 flex items-center justify-between text-xs">
+            <span class="text-zinc-600 inline-flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-blue-200 flex items-center justify-center text-[9px] font-semibold text-blue-800">T</span>
+              <span class="truncate">"On y va !"</span>
+            </span>
+            <span class="text-zinc-400">Bien'ici</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 5 : À voir, fraîchement ajouté -->
+      <a href="fiche-bien.html" class="card group bg-white rounded-2xl border border-zinc-200 overflow-hidden block">
+        <div class="relative aspect-[4/3] bg-zinc-100">
+          <img src="https://picsum.photos/seed/immo6/600/450" class="w-full h-full object-cover" alt="" />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-zinc-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span> À voir
+          </span>
+          <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-emerald-700 text-sm font-bold flex items-center justify-center shadow-sm">81</span>
+          <span class="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-emerald-500 text-white text-[10px] font-semibold">Nouveau</span>
+        </div>
+        <div class="p-4">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-lg font-bold">510 000 €</span>
+            <span class="text-xs text-zinc-500">5 368 €/m²</span>
+          </div>
+          <h3 class="mt-1 font-medium text-sm leading-snug">T4 Bordeaux Centre — Triangle d'Or</h3>
+          <div class="text-xs text-zinc-500 mt-0.5">95 m² · 4 pièces · 33000 Bordeaux</div>
+          <div class="mt-3 pt-3 border-t border-zinc-100 flex items-center justify-between text-xs">
+            <span class="text-zinc-500">Source : SeLoger</span>
+            <span class="text-zinc-500">Ajouté il y a 3h</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 6 : Rejeté -->
+      <a href="fiche-bien.html" class="card group bg-white rounded-2xl border border-zinc-200 overflow-hidden block opacity-75">
+        <div class="relative aspect-[4/3] bg-zinc-100">
+          <img src="https://picsum.photos/seed/immo7/600/450" class="w-full h-full object-cover grayscale" alt="" />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-red-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span> Rejeté
+          </span>
+          <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-zinc-500 text-sm font-bold flex items-center justify-center shadow-sm">54</span>
+        </div>
+        <div class="p-4">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-lg font-bold">295 000 €</span>
+            <span class="text-xs text-zinc-500">4 538 €/m²</span>
+          </div>
+          <h3 class="mt-1 font-medium text-sm leading-snug">T3 Saint-Michel</h3>
+          <div class="text-xs text-zinc-500 mt-0.5">65 m² · 3 pièces · 33000 Bordeaux</div>
+          <div class="mt-3 pt-3 border-t border-zinc-100 flex items-center justify-between text-xs">
+            <span class="text-red-700 font-medium">Motif : trop bruyant</span>
+            <span class="text-zinc-400">il y a 8j</span>
+          </div>
+        </div>
+      </a>
+
+    </section>
+
+    <!-- Pagination / chargement plus -->
+    <div class="text-center mt-8">
+      <button class="text-sm font-medium text-zinc-600 hover:text-zinc-900 px-4 py-2">Voir 2 biens supplémentaires</button>
+    </div>
+
+  </main>
+
+  <script>
+    // Toggle des chips de statut
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(c => c.removeAttribute('data-active'));
+        chip.setAttribute('data-active', 'true');
+      });
+    });
+  </script>
+</body>
+</html>

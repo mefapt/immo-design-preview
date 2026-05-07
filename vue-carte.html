@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Vue carte — Recherche Bordeaux Métropole</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/tailwind.css">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="assets/leaflet.css" />
+  <script src="assets/leaflet.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .chip { transition: all 0.15s; }
@@ -178,7 +178,7 @@
       const marker = L.marker([b.lat, b.lng], { icon }).addTo(map);
       const popup = `
         <a href="fiche-bien.html" class="block overflow-hidden rounded-xl bg-white">
-          <img src="https://picsum.photos/seed/immo${b.img}/400/220" class="w-full h-28 object-cover" />
+          <img src="assets/img/immo${b.img}.jpg" class="w-full h-28 object-cover" />
           <div class="p-3">
             <div class="flex items-center justify-between gap-2 mb-1">
               <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${sc.pillBg} ${sc.pillText}">${sc.label}</span>
@@ -202,7 +202,7 @@
       card.className = 'bien-card px-4 py-3 flex gap-3 border border-transparent';
       card.innerHTML = `
         <div class="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
-          <img src="https://picsum.photos/seed/immo${b.img}/200/200" class="w-full h-full object-cover ${b.faded ? 'grayscale opacity-75' : ''}" />
+          <img src="assets/img/immo${b.img}.jpg" class="w-full h-full object-cover ${b.faded ? 'grayscale opacity-75' : ''}" />
           <span class="absolute top-1 left-1 w-5 h-5 text-[10px] font-bold rounded-full bg-white text-emerald-700 flex items-center justify-center shadow-sm">${b.score}</span>
         </div>
         <div class="flex-1 min-w-0">
